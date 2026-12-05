@@ -49,7 +49,48 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .review{margin:14px 0;padding:0;list-style:none;display:grid;gap:6px;font-size:.9rem}
 .review .y{color:var(--ok);font-weight:700}.review .n{color:var(--red);font-weight:700}
 @media (prefers-reduced-motion:no-preference){.opt,.stop{transition:all .15s}}
-:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{min-height:100dvh}
+#code{font-size:1.3rem!important;text-align:center}
+@media (min-width:900px){
+body{padding:32px 40px;align-items:center}
+main{max-width:980px}
+h1{font-size:2.6rem}.sub{font-size:1rem}
+.card{padding:36px 44px}
+.q{font-size:1.9rem}.es{font-size:1.1rem}
+.meta{font-size:1rem}
+.opts{grid-template-columns:1fr 1fr;gap:14px}
+.opt{font-size:1.15rem;padding:16px 18px;min-height:76px}
+.fact{font-size:1.05rem}
+.btn{font-size:1.1rem;padding:14px 32px}
+#code{max-width:360px;display:block}
+}
+@media (max-width:600px){
+body{padding:10px;align-items:flex-start}
+h1{font-size:1.5rem}
+.card{padding:18px 16px}
+.q{font-size:1.15rem}
+.opt{min-height:56px}
+.btn{width:100%;padding:16px}
+.tool{padding:8px 16px}
+}
+@media (hover:none){.opt:hover:not(:disabled){transform:none}}
+@media (prefers-reduced-motion:no-preference){
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(224,37,58,.55)}100%{box-shadow:0 0 0 10px rgba(224,37,58,0)}}
+.card:not(.hidden){animation:up .45s ease backwards}
+.q,.fact,.es:not(.hidden){animation:up .35s ease backwards}
+.opt{animation:up .4s ease backwards}
+.opt:nth-child(2){animation-delay:.07s}.opt:nth-child(3){animation-delay:.14s}.opt:nth-child(4){animation-delay:.21s}
+.opt.wrong{animation:shake .4s}
+.opt.right{animation:pop .5s}
+.stop.now{animation:pulse 1.4s infinite}
+.big,.badge{animation:pop .7s ease .2s backwards}
+.btn:hover,.tool:hover{transform:translateY(-2px)}
+}
+</style>
 </head>
 <body>
 <main>
@@ -58,7 +99,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <section class="card" id="start">
     <p class="q">Enter your team’s secret code</p>
     <p class="es">Escribe el código que dijo el equipo al terminar su exposición. Cada partida tiene 10 preguntas.</p>
-    <div style="margin:16px 0"><button class="tool" id="tr1" aria-pressed="true">Español: ON</button></div>
+    <div style="margin:16px 0"><button class="tool" id="tr1" aria-pressed="false">Español: OFF</button></div>
     <input id="code" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="Team code" style="font:inherit;font-weight:800;letter-spacing:.15em;text-transform:uppercase;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);width:100%;margin:0 0 14px"><button class="btn" id="go">Start the journey</button><p class="sub" id="msg" role="status" style="color:var(--red)"></p>
     <p class="sub" id="best" style="margin-top:14px"></p>
   </section>
@@ -70,7 +111,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <p class="es" id="qes"></p>
     <div class="opts" id="opts"></div>
     <div id="fb" class="hidden"></div>
-    <div style="margin-bottom:12px"><button class="tool" id="tr2" aria-pressed="true">Español</button></div>
+    <div style="margin-bottom:12px"><button class="tool" id="tr2" aria-pressed="false">Ver en español</button></div>
     <button class="btn hidden" id="next">Next stop</button>
   </section>
 
@@ -89,7 +130,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 let TOTAL=10;
 const $=id=>document.getElementById(id);
-let deck=[],G=[],i=0,score=0,streak=0,locked=false,es=true,log=[];
+let deck=[],G=[],i=0,score=0,streak=0,locked=false,es=false,log=[];
 const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a};
 function show(id){["start","game","end"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 function best(){try{return +localStorage.getItem("englandBest50")||0}catch(e){return 0}}
@@ -106,7 +147,7 @@ function render(){
   const d=G[i];
   $("line").innerHTML=G.map((_,n)=>(n?'<div class="seg'+(n<=i?' done':'')+'"></div>':'')+'<div class="stop'+(n<i?' done':n===i?' now':'')+'"></div>').join("");
   $("cat").textContent=d[0];header();
-  $("q").textContent=d[1];$("qes").textContent=d[2];$("qes").classList.toggle("hidden",!es);
+  $("q").textContent=d[1];$("qes").textContent=d[2];$("qes").classList.toggle("hidden",!es);["q","qes"].forEach(k=>{const e=$(k);e.style.animation="none";void e.offsetWidth;e.style.animation=""});
   locked=false;$("fb").classList.add("hidden");$("next").classList.add("hidden");
   const o=$("opts");o.innerHTML="";
   shuffle([3,4,5,6].map((n,k)=>({t:d[n],ok:k===0}))).forEach((x,n)=>{
@@ -267,7 +308,11 @@ const T={
 ["In which year was the Great Fire of London?","1666","1066","1863","1953","Great Fire = gran incendio."],
 ["Which people raided and settled in England from the 8th century?","Vikings","Romans","Spanish","Greeks","Los vikingos transformaron la isla."]]}
 };
-const mk=t=>t.q.map(x=>[t.n,x[0],"",x[1],x[2],x[3],x[4],"",x[5],""]);
+T["1485"].s=["¿Qué emblema combina una rosa blanca y una rosa roja?","¿Cuál es la moneda de Inglaterra?","¿Cuándo es el Día de San Jorge?","¿Qué guerra se libró entre York y Lancaster?","¿Quién derrotó a Ricardo III en Bosworth en 1485?","¿Cuál es la montaña más alta de Inglaterra?","¿Qué himno se usa en muchos eventos deportivos ingleses?","¿Cuál es el ave nacional no oficial de Inglaterra, elegida por voto popular?","¿Qué animal aparece tres veces en el emblema histórico de Inglaterra?","¿Cuántos países forman el Reino Unido?","¿En qué parte de Europa se ubica Inglaterra?","¿Cuál es la capital de Inglaterra?","¿Qué tipo de clima tiene Inglaterra?","¿Cuál es el idioma principal de Inglaterra?","¿Cuántos pétalos de cada color suele tener la rosa Tudor?","¿De qué color es la rosa de la Casa de Lancaster?","¿De qué color es la rosa de la Casa de York?","¿En qué año se casó Enrique VII con Isabel de York?","¿Hasta qué año gobernó la dinastía Tudor?","¿Qué árbol representa la fortaleza y la historia de Inglaterra?","¿Qué animalito con espinas forma parte del folclore inglés?","¿Qué tipo de gobierno comparte Inglaterra con el Reino Unido?","¿Qué es Gran Bretaña?","¿Quién es el santo patrono de Inglaterra?","San Jorge está ligado a la leyenda de un…","¿Aproximadamente cuántas personas viven en Inglaterra?","¿Qué es la Union Jack?","¿Cuál de estos deportes es popular en Inglaterra?","¿Cuál es el área aproximada de Inglaterra?","¿Qué representaba la rosa Tudor?"];
+T["1863"].s=["¿Quién inventó la World Wide Web en 1989?","¿Cuál es el torneo de tenis más antiguo del mundo?","En inglés británico, ¿qué es un “lift”?","¿Quién descubrió la penicilina en Londres en 1928?","¿En qué año se establecieron las reglas modernas del fútbol en Inglaterra?","¿Qué significa “I’m knackered”?","¿Qué acento viene de Liverpool?","Según la superstición, romper un espejo trae…","¿Quién desarrolló la vacuna contra la viruela en 1796?","¿Qué es exactamente el Big Ben?","¿Cuál de estos es un club de fútbol inglés famoso?","¿Quién es un famoso piloto inglés de Fórmula 1?","En inglés británico, ¿qué es un “lorry”?","En inglés británico, ¿qué es un “flat”?","¿Cómo escriben los británicos “color”?","¿Qué significa “Cheers!”?","¿Qué significa “Mate”?","¿Qué significa “Brilliant!”?","El acento cockney es de…","¿Quién diseñó la Máquina Analítica?","¿Quién descubrió la inducción electromagnética en 1831?","¿Quién construyó un telescopio reflector funcional en 1668?","¿Quién contribuyó al desarrollo de las locomotoras de vapor?","¿En qué año se determinó la estructura del ADN?","En inglés británico, “holiday” significa…","¿Qué universidad es de las más antiguas del mundo, junto con Oxford?","El queso Cheddar toma su nombre de…","¿Por qué lado de la carretera se conduce en Inglaterra?","Según la superstición, pasar debajo de una escalera trae…","¿Qué planta se cree que trae buena suerte?"];
+T["1843"].s=["¿Qué hay dentro de un Christmas cracker?","¿Qué pasa en la Noche de las Hogueras, el 5 de noviembre?","¿Cómo se llama el 26 de diciembre en Inglaterra?","¿Quién escribió Romeo y Julieta y Hamlet?","¿De qué calle es el detective Sherlock Holmes?","¿De dónde viene el oso Paddington?","¿Qué dice la leyenda si los cuervos abandonan la Torre de Londres?","¿Dónde nació Freddie Mercury?","¿Qué héroe legendario robaba a los ricos para ayudar a los pobres?","¿Quién luchó por el derecho al voto de las mujeres?","¿Qué hace la gente en el Pancake Day?","El 1 de mayo, la gente baila alrededor de…","¿Qué festival celebra la cultura caribeña en agosto?","¿Qué persiguen en una colina de Gloucestershire?","¿Qué famoso festival de música se celebra en Inglaterra?","¿Qué carne es típica en la cena navideña inglesa?","¿Qué postre es tradicional en Navidad?","¿Qué es una pantomima?","¿Quién da el mensaje navideño en Inglaterra?","¿Quién escribió Orgullo y prejuicio?","¿Quién escribió Oliver Twist?","¿Quién creó a Harry Potter?","¿Quién explicó la gravedad?","¿Quién creó la teoría de la evolución?","¿Quién transformó la enfermería moderna?","¿Qué actor interpreta a Mr. Bean?","¿Quién lideró la Reforma inglesa?","¿Qué reina reinó más de 70 años?","¿Qué espada está ligada al rey Arturo?","¿Qué es Black Shuck?"];
+T["1215"].s=["¿Qué mar está junto a Inglaterra?","Inglaterra comparte frontera con Escocia en el…","Inglaterra comparte frontera con Gales en el…","¿Qué canal está entre Inglaterra y Francia?","¿Cómo es el clima en Inglaterra?","¿Por qué la naturaleza en Inglaterra es tan verde?","¿Qué región tiene grandes montañas y lagos?","¿Dónde está Scafell Pike, la montaña más alta de Inglaterra?","¿Qué son los Acantilados Blancos de Dover?","¿Qué bosque está ligado a la leyenda de Robin Hood?","¿Qué río cruza Londres?","¿En qué año llegaron los romanos a Britania?","¿Qué construyeron los romanos en Britania?","¿Qué grupos vivieron en la isla después de los romanos?","¿Quién unió Inglaterra por primera vez en 927?","¿Quién ganó la batalla de Hastings en 1066?","¿En qué año se firmó la Carta Magna?","¿Para qué fue importante la Carta Magna?","¿Qué dinastía gobernó Inglaterra de 1485 a 1603?","¿Qué dos monarcas famosos fueron Tudor?","¿Qué revolución comenzó en Inglaterra en los siglos XVIII y XIX?","¿Qué llevó al mundo la Revolución Industrial?","¿En qué año se unió Inglaterra con Escocia para formar Gran Bretaña?","¿De qué país forma parte Inglaterra hoy?","¿A qué isla pertenece Inglaterra?","¿Cómo se llamaba la provincia romana en Britania?","¿Qué fortificación romana conserva ruinas en Inglaterra?","¿Qué monumento prehistórico comenzó hace unos 5,000 años?","¿En qué año fue el Gran Incendio de Londres?","¿Qué pueblo hizo incursiones y se asentó en Inglaterra desde el siglo VIII?"];
+const mk=t=>t.q.map((x,n)=>[t.n,x[0],t.s[n]||"",x[1],x[2],x[3],x[4],"",x[5],""]);
 function start(){
   const c=$("code").value.trim().toUpperCase();
   const pool=c==="1066"?Object.values(T).flatMap(mk):T[c]?mk(T[c]):null;
