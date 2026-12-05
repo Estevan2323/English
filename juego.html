@@ -57,7 +57,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
   <section class="card" id="start">
     <p class="q">Enter your team’s secret code</p>
-    <p class="es">Escribe el código que dijo el equipo al terminar su exposición. Cada partida tiene 5 preguntas.</p>
+    <p class="es">Escribe el código que dijo el equipo al terminar su exposición. Cada partida tiene 10 preguntas.</p>
     <div style="margin:16px 0"><button class="tool" id="tr1" aria-pressed="true">Español: ON</button></div>
     <input id="code" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="Team code" style="font:inherit;font-weight:800;letter-spacing:.15em;text-transform:uppercase;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);width:100%;margin:0 0 14px"><button class="btn" id="go">Start the journey</button><p class="sub" id="msg" role="status" style="color:var(--red)"></p>
     <p class="sub" id="best" style="margin-top:14px"></p>
@@ -87,7 +87,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <script>
 // Formato: [categoría, pregunta EN, pregunta ES, correcta, mala1, mala2, mala3, dato EN, dato ES, palabra nueva]
 
-let TOTAL=5;
+let TOTAL=10;
 const $=id=>document.getElementById(id);
 let deck=[],G=[],i=0,score=0,streak=0,locked=false,es=true,log=[];
 const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a};
@@ -152,7 +152,27 @@ const T={
 ["Which anthem is used at many English sporting events?","God Save the King","La Marseillaise","The Star-Spangled Banner","Flower of Scotland","Inglaterra no tiene himno oficial propio."],
 ["Which bird is England’s unofficial national bird, chosen by popular vote?","Robin","Owl","Eagle","Parrot","El petirrojo ganó las votaciones populares."],
 ["Which animal appears three times on England’s historic emblem?","Lion","Dragon","Unicorn","Wolf","Hoy no hay leones silvestres en Inglaterra."],
-["How many countries make up the United Kingdom?","Four","Two","Three","Five","Inglaterra, Escocia, Gales e Irlanda del Norte."]]},
+["How many countries make up the United Kingdom?","Four","Two","Three","Five","Inglaterra, Escocia, Gales e Irlanda del Norte."],
+["In which part of Europe is England located?","Northwest","Southeast","Northeast","Southwest","Está en el noroeste de Europa."],
+["What is the capital of England?","London","Paris","Dublin","Edinburgh","Londres, a orillas del río Támesis."],
+["What kind of climate does England have?","Mild oceanic","Desert","Tropical","Polar","Templado oceánico, con lluvias todo el año."],
+["What is the main language of England?","English","French","Latin","Welsh","El inglés nació en Inglaterra."],
+["How many petals of each colour does the Tudor rose usually have?","Five","Three","Eight","Twelve","Cinco blancos al centro y cinco rojos afuera."],
+["What colour is the rose of the House of Lancaster?","Red","White","Yellow","Blue","Lancaster era roja; York era blanca."],
+["What colour is the rose of the House of York?","White","Red","Pink","Green","York era blanca."],
+["In which year did Henry VII marry Elizabeth of York?","1486","1066","1603","1215","Así unió a las dos casas rivales."],
+["Until which year did the Tudor dynasty rule?","1603","1485","1707","1066","Gobernó de 1485 a 1603."],
+["Which tree stands for strength and history in England?","English oak","Palm","Pine","Willow","El roble inglés es un símbolo nacional."],
+["Which small spiny animal is part of English folklore?","Hedgehog","Kangaroo","Penguin","Camel","Hedgehog = erizo."],
+["What kind of government does England share with the UK?","Constitutional monarchy","Republic","Absolute monarchy","Dictatorship","Monarquía constitucional y democracia parlamentaria."],
+["What is Great Britain?","The island of England, Scotland and Wales","Another name for England","A city in Scotland","A royal palace","El Reino Unido además incluye a Irlanda del Norte."],
+["Who is England’s patron saint?","Saint George","Saint Patrick","Saint Andrew","Saint David","Patrick es de Irlanda, Andrew de Escocia y David de Gales."],
+["Saint George is linked to the legend of a…","Dragon","Giant","Ghost dog","Wizard","Dragon = dragón."],
+["About how many people live in England?","Almost 59 million","5 million","10 million","200 million","Unos 58.8 millones de personas."],
+["What is the Union Jack?","The flag of the United Kingdom","The flag of England","The flag of Scotland","The royal crown","La bandera de Inglaterra es la Cruz de San Jorge."],
+["Which of these sports is popular in England?","Cricket","Baseball","Sumo","Ice hockey","También el fútbol, el rugby y el tenis."],
+["What is the approximate area of England?","130,300 km²","10,000 km²","1,000,000 km²","500,000 km²","Ocupa la mayor parte sur de Gran Bretaña."],
+["What did the Tudor rose represent?","Unity of two rival houses","War","Money","Music","Representa la reconciliación entre Lancaster y York."]]},
 "1863":{n:"Team 2: Sports, Words & Inventions",q:[
 ["Who invented the World Wide Web in 1989?","Tim Berners-Lee","Isaac Newton","Alan Turing","Bill Gates","Lo creó en el CERN."],
 ["Which is the oldest tennis tournament in the world?","Wimbledon","US Open","Roland Garros","Australian Open","Se juega en Inglaterra en verano."],
@@ -163,7 +183,27 @@ const T={
 ["Which accent comes from Liverpool?","Scouse","Cockney","Geordie","Mancunian","Cockney es de Londres y Mancunian de Manchester."],
 ["According to the superstition, breaking a mirror brings…","Seven years of bad luck","Good luck","Seven days of rain","A new friend","Siete años de mala suerte."],
 ["Who developed the smallpox vaccine in 1796?","Edward Jenner","Charles Babbage","George Stephenson","Florence Nightingale","Ayudó a salvar millones de vidas."],
-["What is Big Ben, exactly?","The Great Bell","The tower","The clock face","The palace","La torre se llama Elizabeth Tower."]]},
+["What is Big Ben, exactly?","The Great Bell","The tower","The clock face","The palace","La torre se llama Elizabeth Tower."],
+["Which of these is a famous English football club?","Liverpool","Barcelona","Juventus","Ajax","También Arsenal, Chelsea y Manchester United."],
+["Who is a famous English Formula 1 driver?","Lewis Hamilton","Max Verstappen","Fernando Alonso","Ayrton Senna","Hamilton es británico."],
+["In British English, what is a “lorry”?","A truck","A taxi","A bike","A train","Lorry = camión."],
+["In British English, what is a “flat”?","An apartment","A tyre","A floor","A tablet","Flat = departamento."],
+["How do British people write “color”?","Colour","Culor","Colur","Coloor","Igual con favourite (favorite en EE. UU.)."],
+["What does “Cheers!” mean?","Thanks!","Goodbye","Sorry","Help!","También se usa al brindar."],
+["What does “Mate” mean?","Friend","Enemy","Teacher","Boss","Mate = amigo."],
+["What does “Brilliant!” mean?","Excellent!","Terrible!","Boring!","Late!","Brilliant = excelente."],
+["The Cockney accent is from…","London","Liverpool","Manchester","Newcastle","Es del este de Londres."],
+["Who designed the Analytical Engine?","Charles Babbage","Isaac Newton","Michael Faraday","Tim Berners-Lee","Fue un paso hacia las computadoras."],
+["Who discovered electromagnetic induction in 1831?","Michael Faraday","Alexander Fleming","Edward Jenner","Isaac Newton","Faraday era inglés."],
+["Who built a working reflecting telescope in 1668?","Isaac Newton","Galileo","Charles Darwin","Stephen Hawking","Telescopio reflector = reflecting telescope."],
+["Who contributed to the development of steam locomotives?","George Stephenson","Charles Babbage","Edward Jenner","Michael Faraday","Transformó el transporte."],
+["In which year was the structure of DNA determined?","1953","1863","1928","1796","Participaron Rosalind Franklin y Francis Crick."],
+["In British English, “holiday” means…","Vacation","Birthday","Weekend","Homework","Holiday = vacaciones."],
+["Which university is among the oldest in the world, along with Oxford?","Cambridge","Harvard","Yale","Stanford","Ambas están en Inglaterra."],
+["Cheddar cheese gets its name from…","An English village","A French city","A farmer","A cow","Cheddar es un pueblo de Inglaterra."],
+["Which side of the road do people drive on in England?","Left","Right","The middle","Either side","Left = izquierda."],
+["According to superstition, walking under a ladder brings…","Bad luck","Good luck","Rain","Money","Ladder = escalera."],
+["Which plant is believed to bring good luck?","A four-leaf clover","A cactus","A rose","An onion","Four-leaf clover = trébol de cuatro hojas."]]},
 "1843":{n:"Team 3: People, Christmas & Legends",q:[
 ["What is inside a Christmas cracker?","A paper crown, a joke and a small gift","A turkey and gravy","A map and a compass","Fireworks","Dos personas jalan el tubo de papel hasta abrirlo."],
 ["What happens on Bonfire Night, November 5th?","Bonfires and fireworks","People chase a cheese","People dance around a maypole","People race with pancakes","Recuerda la conspiración de 1605."],
@@ -174,7 +214,27 @@ const T={
 ["What does the legend say if the ravens leave the Tower of London?","The kingdom will fall","It will snow","The King will return","Big Ben will stop","Los cuervos siguen en la Torre."],
 ["Where was Freddie Mercury born?","Zanzibar","London","Liverpool","Manchester","Queen se formó en Londres."],
 ["Which legendary hero robbed the rich to help the poor?","Robin Hood","King Arthur","Merlin","Saint George","Vivía en Sherwood Forest."],
-["Who fought for women’s right to vote?","Emmeline Pankhurst","Queen Victoria","Princess Diana","Elizabeth I","Fue activista por el voto femenino."]]}
+["Who fought for women’s right to vote?","Emmeline Pankhurst","Queen Victoria","Princess Diana","Elizabeth I","Fue activista por el voto femenino."],
+["What do people do on Pancake Day?","Make pancakes and race with frying pans","Chase a cheese","Light bonfires","Dance with ribbons","Cae en febrero o marzo."],
+["On May 1st, people dance around…","The maypole","A Christmas tree","A bonfire","A cheese","Es un poste con cintas de colores."],
+["Which festival celebrates Caribbean culture in August?","Notting Hill Carnival","Glastonbury","Wimbledon","Bonfire Night","Se celebra en Londres."],
+["What do people chase down a hill in Gloucestershire?","A cheese","A ball","A hat","A dog","Cheese rolling = persecución del queso."],
+["Which famous music festival takes place in England?","Glastonbury","Coachella","Tomorrowland","Lollapalooza","Es un festival de música y artes."],
+["What meat is typical in an English Christmas dinner?","Turkey","Tacos","Sushi","Pizza","Turkey = pavo."],
+["Which dessert is traditional at Christmas?","Christmas pudding","Ice cream","Flan","Churros","También mince pies."],
+["What is a pantomime?","A funny family theatre show","A type of pudding","A kind of carol","A sports game","Es un espectáculo cómico e interactivo."],
+["Who gives the Christmas Broadcast in England?","The King","The Prime Minister","Santa Claus","The Mayor","Es un mensaje navideño del monarca."],
+["Who wrote Pride and Prejudice?","Jane Austen","Mary Shelley","Agatha Christie","Lewis Carroll","Shelley escribió Frankenstein."],
+["Who wrote Oliver Twist?","Charles Dickens","William Shakespeare","George Orwell","Beatrix Potter","También escribió A Christmas Carol."],
+["Who created Harry Potter?","J. K. Rowling","Roald Dahl","J. R. R. Tolkien","A. A. Milne","Es la autora de la saga."],
+["Who explained gravity?","Isaac Newton","Charles Darwin","Alan Turing","Stephen Hawking","Gravity = gravedad."],
+["Who created the theory of evolution?","Charles Darwin","Isaac Newton","Edward Jenner","Michael Faraday","Nació en Shrewsbury."],
+["Who changed modern nursing?","Florence Nightingale","Princess Diana","Ada Lovelace","Mary Shelley","Nurse = enfermera."],
+["Which actor plays Mr. Bean?","Rowan Atkinson","Tom Holland","Hugh Grant","Daniel Radcliffe","Holland es Spider-Man."],
+["Who led the English Reformation?","Henry VIII","Alfred the Great","Winston Churchill","Elizabeth II","Fue una figura central en el siglo XVI."],
+["Which queen reigned for more than 70 years?","Elizabeth II","Queen Victoria","Elizabeth I","Anne Boleyn","Victoria dio nombre a la era victoriana."],
+["Which sword is linked to King Arthur?","Excalibur","Sting","Anduril","Glamdring","También Camelot y la Mesa Redonda."],
+["What is Black Shuck?","A giant black dog","A dragon","A pirate","A cheese","Es una leyenda de East Anglia."]]}
 };
 const mk=t=>t.q.map(x=>[t.n,x[0],"",x[1],x[2],x[3],x[4],"",x[5],""]);
 function start(){
