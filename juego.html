@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mind the Gap: England Quiz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mind the Gap: England Quiz (Teams)</title>
 <style>
 :root{--bg1:#dfe9ff;--bg2:#ffe3e8;--card:#fff;--ink:#14213d;--mute:#5a6785;--red:#e0253a;--blue:#2f6fed;--navy:#1b2a6b;--ok:#12a150;--okbg:#dcf6e6;--badbg:#ffe0e4;--line:#d5def2;--soft:#f2f6ff;--gold:#ffb703;--on:#fff}
 @media (prefers-color-scheme:dark){:root{--bg1:#0b1230;--bg2:#2a0f1c;--card:#151d3b;--ink:#eef2ff;--mute:#a4b2d8;--red:#ff5c70;--blue:#6aa0ff;--navy:#8fb0ff;--ok:#4be08f;--okbg:#0f3a28;--badbg:#4a1a24;--line:#2b3a68;--soft:#1c2750;--gold:#ffc83d;--on:#0b1230}}
@@ -49,17 +49,17 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .review{margin:14px 0;padding:0;list-style:none;display:grid;gap:6px;font-size:.9rem}
 .review .y{color:var(--ok);font-weight:700}.review .n{color:var(--red);font-weight:700}
 @media (prefers-reduced-motion:no-preference){.opt,.stop{transition:all .15s}}
-</style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
 </head>
 <body>
 <main>
   <header><h1>Mind the Gap</h1><p class="sub">An England quiz to practise your English</p></header>
 
   <section class="card" id="start">
-    <p class="q">Ready to travel across England?</p>
-    <p class="es">10 preguntas al azar, una de cada tema: datos generales, lugares, comida, personajes, fiestas, mitos, inglés británico, expresiones y más. Cada partida es diferente.</p>
+    <p class="q">Enter your team’s secret code</p>
+    <p class="es">Escribe el código que dijo el equipo al terminar su exposición. Cada partida tiene 5 preguntas.</p>
     <div style="margin:16px 0"><button class="tool" id="tr1" aria-pressed="true">Español: ON</button></div>
-    <button class="btn" id="go">Start the journey</button>
+    <input id="code" autocomplete="off" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" aria-label="Team code" style="font:inherit;font-weight:800;letter-spacing:.15em;text-transform:uppercase;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);width:100%;margin:0 0 14px"><button class="btn" id="go">Start the journey</button><p class="sub" id="msg" role="status" style="color:var(--red)"></p>
     <p class="sub" id="best" style="margin-top:14px"></p>
   </section>
 
@@ -86,226 +86,13 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
 <script>
 // Formato: [categoría, pregunta EN, pregunta ES, correcta, mala1, mala2, mala3, dato EN, dato ES, palabra nueva]
-const Q=[
-["Movies","Which London station has Platform 9¾ in the Harry Potter films?","¿Qué estación de Londres tiene el Andén 9¾ en las películas de Harry Potter?","King’s Cross","Victoria","Waterloo","Paddington","At King’s Cross you can take a photo with a trolley half-way into the wall.","En King’s Cross puedes tomarte una foto con un carrito que entra a medias en la pared.","trolley = carrito"],
-["Movies","Where does Paddington Bear come from?","¿De dónde viene el oso Paddington?","Peru","Brazil","Spain","Canada","He arrives in London with a label that says “Please look after this bear.”","Llega a Londres con una etiqueta que dice “Por favor cuiden a este oso”.","label = etiqueta"],
-["Movies","Which British actor plays the funny character Mr. Bean?","¿Qué actor británico interpreta al gracioso Mr. Bean?","Rowan Atkinson","Hugh Grant","Daniel Craig","Tom Hardy","Mr. Bean makes people laugh without speaking much.","Mr. Bean hace reír a la gente casi sin hablar.","to laugh = reír"],
-["Movies","Which English writer wrote “The Lord of the Rings”?","¿Qué escritor inglés escribió “El Señor de los Anillos”?","J.R.R. Tolkien","Roald Dahl","George Orwell","Agatha Christie","Tolkien was a professor at Oxford University.","Tolkien fue profesor en la Universidad de Oxford.","writer = escritor"],
-["Movies","Sherlock Holmes lives at 221B ____ Street in London.","Sherlock Holmes vive en la calle 221B ____ de Londres.","Baker","Bakery","Butcher","Cook","Today there is a museum at that address.","Hoy hay un museo en esa dirección.","address = dirección"],
-["Movies","Which British secret agent has the code number 007?","¿Qué agente secreto británico tiene el número clave 007?","James Bond","Sherlock Holmes","Mr. Bean","Paddington","The first Bond film came out in 1962.","La primera película de Bond salió en 1962.","secret agent = agente secreto"],
-["Movies","What colour is the Hogwarts Express train in Harry Potter?","¿De qué color es el tren Hogwarts Express en Harry Potter?","Red","Blue","Green","Black","It travels from London to the magic school.","Viaja de Londres a la escuela de magia.","train = tren"],
-["Movies","In “Alice in Wonderland”, Alice follows a white ____ down a hole.","En “Alicia en el País de las Maravillas”, Alicia sigue a un ____ blanco por un agujero.","rabbit","cat","horse","bird","The book was written by Lewis Carroll in 1865.","El libro lo escribió Lewis Carroll en 1865.","hole = agujero"],
-["Movies","In the film “Mary Poppins”, she flies using a ____.","En la película “Mary Poppins”, ella vuela usando un ____.","umbrella","balloon","broom","kite","British people carry umbrellas because it often rains.","Los británicos llevan paraguas porque llueve seguido.","umbrella = paraguas"],
-["Movies","Wallace and Gromit, the British cartoon characters, love ____.","Wallace y Gromit, los personajes británicos de animación, aman el ____.","cheese","pizza","chocolate","fish","Wallace always says: “Cracking cheese, Gromit!”","Wallace siempre dice: “¡Queso buenísimo, Gromit!”","cracking = buenísimo (UK)"],
-["Places","What is the name of the big bell in the clock tower at the Houses of Parliament?","¿Cómo se llama la gran campana de la torre del reloj del Parlamento?","Big Ben","Great Tom","Little John","Tall Tim","Big Ben is the bell. The tower is called the Elizabeth Tower.","Big Ben es la campana. La torre se llama Torre Elizabeth.","bell = campana"],
-["Places","Which river runs through the centre of London?","¿Qué río atraviesa el centro de Londres?","The Thames","The Severn","The Mersey","The Avon","The Thames is about 346 km long.","El Támesis mide unos 346 km.","river = río"],
-["Places","Stonehenge is a famous circle of ____ in the south of England.","Stonehenge es un famoso círculo de ____ en el sur de Inglaterra.","big stones","old trees","red houses","tall bells","It is about 5,000 years old.","Tiene unos 5,000 años.","stone = piedra"],
-["Places","Where does the King live when he is in London?","¿Dónde vive el Rey cuando está en Londres?","Buckingham Palace","Big Ben","Tower Bridge","Hyde Park","Guards in red coats stand outside the palace.","Guardias con abrigos rojos están afuera del palacio.","guard = guardia"],
-["Places","Which bridge in London opens in the middle to let tall ships pass?","¿Qué puente de Londres se abre en el centro para dejar pasar barcos altos?","Tower Bridge","London Bridge","Big Bridge","Queen’s Bridge","People often confuse it with London Bridge.","La gente suele confundirlo con London Bridge.","bridge = puente"],
-["Places","The London Eye is a giant ____ beside the River Thames.","El London Eye es una enorme ____ junto al río Támesis.","Ferris wheel","roller coaster","statue","clock","A full turn takes about 30 minutes.","Una vuelta completa dura unos 30 minutos.","wheel = rueda"],
-["Places","Oxford and ____ are the two most famous universities in England.","Oxford y ____ son las dos universidades más famosas de Inglaterra.","Cambridge","Manchester","Leeds","Bristol","Oxford began teaching around the year 1096.","Oxford empezó a enseñar hacia el año 1096.","university = universidad"],
-["Places","What do Londoners call their underground train system?","¿Cómo llaman los londinenses a su sistema de trenes subterráneos?","The Tube","The Pipe","The Tunnel","The Metro","“Mind the gap!” warns you about the space between train and platform.","“Mind the gap!” te avisa del espacio entre el tren y el andén.","gap = espacio"],
-["Places","Which northern English city is famous for its Minster and old city walls?","¿Qué ciudad del norte de Inglaterra es famosa por su Minster y sus murallas?","York","Brighton","Bath","Dover","York was founded by the Romans in the year 71.","York fue fundada por los romanos en el año 71.","wall = muro"],
-["Places","Which seaside city in the south has a famous pier and a pebble beach?","¿Qué ciudad costera del sur tiene un famoso muelle y una playa de piedritas?","Brighton","York","Oxford","Leeds","Many Londoners go there for a day at the sea.","Muchos londinenses van ahí a pasar un día al mar.","pier = muelle"],
-["Places","The White Cliffs of Dover are made of ____.","Los Acantilados Blancos de Dover están hechos de ____.","chalk","sand","salt","snow","They face France across the English Channel.","Miran hacia Francia a través del Canal de la Mancha.","cliff = acantilado"],
-["Places","Which English city is famous for its ancient Roman baths?","¿Qué ciudad inglesa es famosa por sus antiguos baños romanos?","Bath","Leeds","Hull","Derby","The city’s name comes from those baths.","El nombre de la ciudad viene de esos baños.","bath = baño"],
-["Places","Hadrian’s Wall in the north of England was built by the ____.","El Muro de Adriano, en el norte de Inglaterra, fue construido por los ____.","Romans","Vikings","Normans","Greeks","It is about 118 km long.","Mide unos 118 km de largo.","built = construido"],
-["Places","The Lake District is a national park famous for its lakes and ____.","El Distrito de los Lagos es un parque nacional famoso por sus lagos y ____.","mountains","deserts","beaches","jungles","The poet William Wordsworth lived there.","El poeta William Wordsworth vivió ahí.","lake = lago"],
-["Places","Which building in London holds the Crown Jewels?","¿Qué edificio de Londres guarda las Joyas de la Corona?","The Tower of London","Big Ben","The London Eye","St Paul’s Cathedral","Special guards called Beefeaters work there.","Ahí trabajan guardias especiales llamados Beefeaters.","jewel = joya"],
-["Culture","What do many British people drink in the afternoon with biscuits or cake?","¿Qué beben muchos británicos por la tarde con galletas o pastel?","Tea","Orange juice","Cold coffee","Hot chocolate","Afternoon tea became popular in the 1840s.","El té de la tarde se hizo popular en la década de 1840.","afternoon = tarde"],
-["Culture","Which side of the road do people drive on in England?","¿Por qué lado de la calle se maneja en Inglaterra?","The left","The right","The middle","Both sides","The driver sits on the right side of the car.","El conductor se sienta del lado derecho del auto.","left = izquierda"],
-["Culture","What is the British word for a line of people waiting for something?","¿Cuál es la palabra británica para una fila de personas esperando algo?","A queue","A train","A circle","A crowd","Jumping the queue is very rude!","¡Colarse en la fila es muy grosero!","to queue = hacer fila"],
-["Culture","On 5 November, English people watch ____ for Guy Fawkes Night.","El 5 de noviembre, los ingleses ven ____ en la Noche de Guy Fawkes.","fireworks","parades","boat races","snow","The tradition remembers a plot against Parliament in 1605.","La tradición recuerda un complot contra el Parlamento en 1605.","fireworks = fuegos artificiales"],
-["Culture","What colour are the famous double-decker buses in London?","¿De qué color son los famosos autobuses de dos pisos de Londres?","Red","Yellow","Green","Blue","The best seat is at the front of the top floor.","El mejor asiento está al frente del piso de arriba.","floor = piso"],
-["Culture","What do English people pull at Christmas dinner to make a loud bang?","¿Qué jalan los ingleses en la cena de Navidad para que suene un estallido?","Christmas crackers","Fireworks","Balloons","Bells","Inside there is a paper crown and a joke.","Adentro hay una corona de papel y un chiste.","joke = chiste"],
-["Culture","Which sport is played every summer at Wimbledon?","¿Qué deporte se juega cada verano en Wimbledon?","Tennis","Golf","Rugby","Cricket","Players wear white and fans eat strawberries and cream.","Los jugadores visten de blanco y los fans comen fresas con crema.","strawberry = fresa"],
-["Culture","Which sport was named after a school in an English town?","¿Qué deporte tomó su nombre de una escuela en un pueblo inglés?","Rugby","Tennis","Golf","Hockey","Rugby School is in the town of Rugby.","Rugby School está en el pueblo de Rugby.","school = escuela"],
-["Culture","The Ashes is a famous series between England and Australia in which sport?","Las Ashes son una famosa serie entre Inglaterra y Australia en qué deporte?","Cricket","Football","Tennis","Rugby","A match can last up to five days!","¡Un partido puede durar hasta cinco días!","match = partido"],
-["Culture","What is the name of the top football league in England?","¿Cómo se llama la liga de futbol principal de Inglaterra?","The Premier League","The Super League","The Top League","The Royal League","It has 20 teams, such as Arsenal and Liverpool.","Tiene 20 equipos, como Arsenal y Liverpool.","team = equipo"],
-["Language","In British English, what is a “lift”?","En inglés británico, ¿qué es un “lift”?","An elevator","A bicycle","A bus stop","A staircase","Americans say “elevator” instead.","Los estadounidenses dicen “elevator”.","lift = elevador"],
-["Language","In England, a thin fried potato snack sold in a bag is called ____.","En Inglaterra, una botana de papa frita y delgada que se vende en bolsa se llama ____.","crisps","chips","fries","nuggets","Chips in England are thick, like French fries.","Las chips en Inglaterra son gruesas, como papas a la francesa.","crisps = papitas de bolsa"],
-["Language","In British English, what is the “boot” of a car?","En inglés británico, ¿qué es el “boot” de un auto?","The luggage space","The front wheel","The driver’s seat","The horn","Americans call it the “trunk”.","Los estadounidenses lo llaman “trunk”.","luggage = equipaje"],
-["Language","British people often say “cheers”. It can mean ____.","Los británicos dicen mucho “cheers”. Puede significar ____.","thank you","sorry","help","goodbye only","They also say it when they lift a glass.","También lo dicen al levantar una copa.","thank you = gracias"],
-["Language","What is the British word for “apartment”?","¿Cuál es la palabra británica para “apartment”?","Flat","Floor","Hall","Garage","A “flat” is a home on one floor of a building.","Un “flat” es una vivienda en un solo piso de un edificio.","flat = departamento"],
-["Language","In England, a “biscuit” is like a ____.","En Inglaterra, un “biscuit” se parece a una ____.","cookie","cake","bread roll","candy","Many people dip biscuits in their tea.","Mucha gente moja las galletas en su té.","to dip = mojar"],
-["Food","Which meal do many English families eat on Sundays?","¿Qué comida comen muchas familias inglesas los domingos?","A roast dinner","A burrito","Sushi","A hot dog","It has roast meat, potatoes, vegetables and gravy.","Lleva carne asada, papas, verduras y salsa gravy.","gravy = salsa de carne"],
-["Food","Fish and chips is traditionally eaten with salt and ____.","El fish and chips se come tradicionalmente con sal y ____.","vinegar","sugar","honey","lemon juice","It is often wrapped in paper.","A menudo se envuelve en papel.","vinegar = vinagre"],
-["Food","A full English breakfast usually includes baked ____.","Un desayuno inglés completo suele incluir ____ horneados en salsa.","beans","carrots","apples","noodles","It also has eggs, bacon and sausages.","También lleva huevos, tocino y salchichas.","breakfast = desayuno"],
-["Food","Scones are traditionally eaten with jam and ____ cream.","Los scones se comen tradicionalmente con mermelada y crema ____.","clotted","sour","whipped chocolate","salty","This is part of a classic afternoon tea.","Es parte de un té de la tarde clásico.","jam = mermelada"],
-["Food","Which famous British sandwich filling is eaten by Paddington Bear?","¿Qué relleno de sándwich británico come el oso Paddington?","Marmalade","Peanut butter","Ham","Tuna","Marmalade is a jam made from oranges.","La marmalade es una mermelada de naranja.","spread = untar"],
-["History","Who wrote “Romeo and Juliet”?","¿Quién escribió “Romeo y Julieta”?","William Shakespeare","Charles Dickens","Jane Austen","J.K. Rowling","Shakespeare was born in Stratford-upon-Avon in 1564.","Shakespeare nació en Stratford-upon-Avon en 1564.","wrote = escribió"],
-["History","Which English king had six wives?","¿Qué rey inglés tuvo seis esposas?","Henry VIII","Richard III","George V","Edward I","He started the Church of England.","Fundó la Iglesia de Inglaterra.","wife = esposa"],
-["History","Queen Elizabeth II ruled for about how many years?","¿Durante cuántos años reinó aproximadamente la reina Isabel II?","70","30","50","90","She was queen from 1952 until 2022.","Fue reina de 1952 a 2022.","to rule = gobernar"],
-["History","The Great Fire of London happened in which year?","¿En qué año ocurrió el Gran Incendio de Londres?","1666","1766","1566","1866","It started in a bakery on Pudding Lane.","Empezó en una panadería de Pudding Lane.","fire = incendio"],
-["History","Which English nurse is known as “the Lady with the Lamp”?","¿Qué enfermera inglesa es conocida como “la Dama de la Lámpara”?","Florence Nightingale","Mary Poppins","Jane Austen","Agatha Christie","She helped wounded soldiers in the 1850s.","Ayudó a soldados heridos en la década de 1850.","nurse = enfermera"],
-["History","Charles Dickens wrote “Oliver Twist” and “A Christmas ____”.","Charles Dickens escribió “Oliver Twist” y “A Christmas ____”.","Carol","Tree","Dinner","Gift","The story is about a man called Scrooge.","La historia trata de un hombre llamado Scrooge.","carol = villancico"],
-["Music","The Beatles, the most famous British band, came from which city?","The Beatles, la banda británica más famosa, venían de qué ciudad?","Liverpool","Brighton","York","Bath","You can still visit the Cavern Club there.","Todavía puedes visitar el Cavern Club ahí.","band = banda"],
-["Music","Which British singer is famous for the song “Rolling in the Deep”?","¿Qué cantante británica es famosa por la canción “Rolling in the Deep”?","Adele","Madonna","Shakira","Rihanna","She comes from London.","Ella es de Londres.","singer = cantante"]
-];
 
-const CATS=["General Knowledge","Landmarks","Food","Famous People","Characters","Celebrations","Myth or Fact","British English","Expressions","Sports & Facts"];
-Q.forEach(d=>{const c=d[0];d[0]=c==="Movies"?"Characters":c==="Places"?"Landmarks":c==="Culture"?(/sport|football/i.test(d[1])?"Sports & Facts":"Celebrations"):c==="Language"?"British English":c==="History"?(/Great Fire/.test(d[1])?"Sports & Facts":"Famous People"):c==="Music"?"Famous People":c});
-// Formato compacto: pregunta|ES|correcta|mala1|mala2|mala3|dato
-const add=(c,t)=>t.trim().split("\n").forEach(l=>{const p=l.split("|");Q.push([c,p[0],p[1],p[2],p[3],p[4],p[5],p[6],"",""])});
-add("General Knowledge",`What is the capital of England?|¿Cuál es la capital de Inglaterra?|London|Manchester|Liverpool|Oxford|London stands on the River Thames.
-What currency is used in England?|¿Qué moneda se usa en Inglaterra?|Pound sterling|Euro|Dollar|Peso|People call one pound a “quid”.
-Who is the patron saint of England?|¿Quién es el santo patrono de Inglaterra?|Saint George|Saint Patrick|Saint David|Saint Andrew|Saint George was not English.
-When is St George’s Day?|¿Cuándo es el Día de San Jorge?|23 April|17 March|25 December|5 November|It is England’s national day.
-What is the national flower of England?|¿Cuál es la flor nacional de Inglaterra?|The Tudor rose|Sunflower|Tulip|Daisy|It joins a red rose and a white rose.
-Which two countries share land borders with England?|¿Qué dos países comparten frontera terrestre con Inglaterra?|Scotland and Wales|France and Ireland|Wales and France|Scotland and Germany|Both are part of the UK.
-Which countries are part of Great Britain?|¿Qué países forman Gran Bretaña?|England, Scotland and Wales|England and Ireland|England, France and Wales|England, Scotland and Northern Ireland|Northern Ireland is in the UK, but not on the island of Great Britain.
-What are the colours of the English flag?|¿Cuáles son los colores de la bandera inglesa?|Red and white|Blue and white|Red, white and blue|Green and white|It is called the St George’s Cross.
-Which animal is a national symbol of England?|¿Qué animal es símbolo nacional de Inglaterra?|The lion|Bear|Eagle|Wolf|Three lions appear on the England football badge.
-Who is usually considered the first king of a unified England?|¿Quién se considera el primer rey de una Inglaterra unificada?|Æthelstan|Henry VIII|Richard III|William Shakespeare|He ruled from 924 to 939.
-What does the Tudor rose represent?|¿Qué representa la rosa Tudor?|The union of Lancaster and York|The four seasons|The Industrial Revolution|The Roman Empire|It ended the Wars of the Roses.
-What is the main language spoken in England?|¿Cuál es el idioma principal de Inglaterra?|English|French|German|Spanish|English began as a Germanic language.`);
-add("Landmarks",`Which London landmark is a bridge with two towers that opens in the middle?|¿Qué monumento de Londres es un puente con dos torres que se abre al centro?|Tower Bridge|London Eye|Big Ben|Windsor Castle|It opened in 1894.
-Which city is famous for the Beatles and its historic docks?|¿Qué ciudad es famosa por los Beatles y sus muelles históricos?|Liverpool|Cambridge|Nottingham|Birmingham|The Albert Dock is a popular place to visit.
-Where do coronations of English monarchs take place?|¿Dónde se coronan los monarcas ingleses?|Westminster Abbey|Windsor Castle|Hyde Park|The Globe|William the Conqueror was crowned there in 1066.
-Which city has a famous cathedral and the Archbishop of Canterbury?|¿Qué ciudad tiene una famosa catedral y al Arzobispo de Canterbury?|Canterbury|Bristol|Leeds|Derby|It is in the county of Kent.
-Which castle is the oldest and largest inhabited castle in the world?|¿Qué castillo es el más antiguo y grande del mundo aún habitado?|Windsor Castle|Hadrian’s Wall|Tower Bridge|The London Eye|It is west of London.`);
-add("Food",`Which dish is made of fried fish and thick potato chips?|¿Qué platillo lleva pescado frito y papas gruesas?|Fish and chips|Sunday roast|Shepherd’s pie|Trifle|It is often eaten with salt and vinegar.
-Which pastry from Cornwall is filled with meat and vegetables?|¿Qué empanada de Cornwall se rellena de carne y verduras?|Cornish pasty|Scotch egg|Cottage pie|English muffin|Tin miners used to eat it for lunch.
-Which dessert has strawberries, cream and meringue?|¿Qué postre lleva fresas, crema y merengue?|Eton mess|Apple pie|Trifle|Bakewell tart|It is linked to Eton College.
-Which warm dessert is made with dates and toffee sauce?|¿Qué postre caliente lleva dátiles y salsa de caramelo?|Sticky toffee pudding|Eton mess|Scones|Banoffee pie|The sauce makes it very sweet.
-Which layered dessert has sponge, fruit, custard and cream?|¿Qué postre en capas lleva bizcocho, fruta, natilla y crema?|Trifle|Bakewell tart|Mince pie|Crumpets|It is often served at Christmas.
-Which traditional cake has jam and cream between two layers of sponge?|¿Qué pastel tradicional lleva mermelada y crema entre dos capas de bizcocho?|Victoria sponge cake|Christmas pudding|Banoffee pie|Bakewell tart|It is named after Queen Victoria.
-Which dish is made of sausages with mashed potatoes?|¿Qué platillo lleva salchichas con puré de papa?|Bangers and mash|Beans on toast|Fish and chips|Yorkshire pudding|“Bangers” is a slang word for sausages.
-Which baked side dish is often served with a Sunday roast?|¿Qué guarnición horneada se sirve con el asado del domingo?|Yorkshire pudding|Eton mess|Scone|Crumpet|It is made from batter, not from pudding sweets.`);
-add("Famous People",`Which scientist is famous for gravity and the laws of motion?|¿Qué científico es famoso por la gravedad y las leyes del movimiento?|Isaac Newton|Charles Darwin|Alan Turing|Stephen Hawking|A falling apple is part of the legend.
-Who developed the theory of evolution by natural selection?|¿Quién desarrolló la teoría de la evolución por selección natural?|Charles Darwin|Isaac Newton|Michael Faraday|Edward Jenner|He wrote “On the Origin of Species”.
-Who wrote “Pride and Prejudice”?|¿Quién escribió “Orgullo y prejuicio”?|Jane Austen|Mary Shelley|Agatha Christie|Beatrix Potter|The book appeared in 1813.
-Who made important contributions to computer science and cryptography?|¿Quién hizo grandes aportes a la informática y la criptografía?|Alan Turing|George Stephenson|Charles Dickens|William Shakespeare|He helped break the Enigma code.
-Who invented the World Wide Web in 1989?|¿Quién inventó la World Wide Web en 1989?|Tim Berners-Lee|Charles Babbage|Stephen Hawking|Michael Faraday|He is an English computer scientist.
-Who developed a smallpox vaccine in 1796?|¿Quién desarrolló una vacuna contra la viruela en 1796?|Edward Jenner|Isaac Newton|Alan Turing|Charles Darwin|He is known as the father of immunology.
-Who was the British Prime Minister during most of World War II?|¿Quién fue el Primer Ministro británico durante gran parte de la Segunda Guerra Mundial?|Winston Churchill|Tony Blair|Henry VIII|Oliver Cromwell|He also won the Nobel Prize in Literature.
-Which English writer created Hercule Poirot and Miss Marple?|¿Qué escritora inglesa creó a Hercule Poirot y Miss Marple?|Agatha Christie|Jane Austen|Beatrix Potter|Mary Shelley|She is one of the best-selling authors ever.`);
-add("Characters",`Which young wizard was created by J. K. Rowling?|¿Qué joven mago creó J. K. Rowling?|Harry Potter|Merlin|Peter Pan|Oliver Twist|He studies at Hogwarts.
-Which fictional detective lives at 221B Baker Street?|¿Qué detective ficticio vive en 221B Baker Street?|Sherlock Holmes|James Bond|Mr. Bean|Dr. Frankenstein|He was created by Arthur Conan Doyle.
-Which fictional bear comes from Peru and lives in London?|¿Qué oso ficticio viene de Perú y vive en Londres?|Paddington Bear|Winnie-the-Pooh|Rupert Bear|Peter Rabbit|He wears a red hat and a blue coat.
-Which legendary outlaw steals from the rich to help the poor?|¿Qué legendario forajido roba a los ricos para ayudar a los pobres?|Robin Hood|King Arthur|Merlin|Saint George|He lived in Sherwood Forest in the legend.
-Which girl follows a white rabbit into a strange world?|¿Qué niña sigue a un conejo blanco hacia un mundo extraño?|Alice|Matilda|Mary Poppins|Hermione Granger|Lewis Carroll wrote her story.
-Which legendary king is linked to the sword Excalibur?|¿Qué rey legendario se relaciona con la espada Excalibur?|King Arthur|Henry VIII|Richard III|Robin Hood|He sat at a Round Table with his knights.
-Which bear loves honey and lives in the Hundred Acre Wood?|¿Qué oso ama la miel y vive en el Bosque de los Cien Acres?|Winnie-the-Pooh|Paddington Bear|Rupert Bear|Shaun the Sheep|A. A. Milne created him.
-Which character was created by Beatrix Potter?|¿Qué personaje creó Beatrix Potter?|Peter Rabbit|Peppa Pig|Wallace|The White Rabbit|He wears a blue jacket and steals vegetables.`);
-add("Celebrations",`Which celebration takes place on 5 November?|¿Qué celebración ocurre el 5 de noviembre?|Bonfire Night|May Day|Boxing Day|St George’s Day|People watch fireworks and light bonfires.
-Which day is famous for frying pans and flipping pancakes?|¿Qué día es famoso por las sartenes y voltear panqueques?|Pancake Day|Halloween|Easter Sunday|Christmas Day|Some towns hold pancake races.
-What do people chase down a steep hill at Cooper’s Hill?|¿Qué persiguen por una colina empinada en Cooper’s Hill?|A wheel of cheese|A football|An apple|A pumpkin|The cheese-rolling race is very dangerous.
-Which celebration includes dancing around a maypole?|¿Qué celebración incluye bailar alrededor de un palo de mayo?|May Day|Valentine’s Day|Bonfire Night|Boxing Day|It celebrates the start of spring.
-On which date is Boxing Day celebrated?|¿En qué fecha se celebra el Boxing Day?|26 December|25 December|1 January|31 October|It is the day after Christmas.
-Which famous festival is known for music and performing arts?|¿Qué famoso festival se conoce por la música y las artes escénicas?|Glastonbury Festival|Wimbledon|Royal Ascot|Pancake Day|It takes place on a farm in Somerset.
-What are paper tubes that go bang and hold a crown and a joke?|¿Qué son los tubos de papel que suenan y traen una corona y un chiste?|Christmas crackers|Christmas stockings|Christmas candles|Christmas puddings|People pull them at Christmas dinner.
-What do many guests wear on their heads at Royal Ascot?|¿Qué usan muchos invitados en la cabeza en Royal Ascot?|Hats|Masks|Helmets|Scarves|It is a famous horse-racing event.`);
-add("Sports & Facts",`In which year did England win the men’s FIFA World Cup?|¿En qué año ganó Inglaterra la Copa Mundial masculina de la FIFA?|1966|1986|1998|1970|The final was played at Wembley.
-What is the name of England’s highest mountain?|¿Cómo se llama la montaña más alta de Inglaterra?|Scafell Pike|Snowdon|Ben Nevis|Mount Everest|It is in the Lake District.
-Which forest is associated with Robin Hood?|¿Qué bosque se asocia con Robin Hood?|Sherwood Forest|Ashdown Forest|Windsor Forest|Epping Forest|It is in Nottinghamshire.
-Which historical document was sealed in 1215?|¿Qué documento histórico se selló en 1215?|Magna Carta|The Declaration of Independence|The Acts of Union|The Roman Constitution|It limited the king’s power.
-In which year was the Kingdom of Great Britain formed?|¿En qué año se formó el Reino de Gran Bretaña?|1707|1801|1066|1603|England and Scotland joined together.
-Which famous chocolate bar began in York?|¿Qué famosa barra de chocolate nació en York?|KitKat|Snickers|Twix|Milky Way|Rowntree’s made it in York.
-How many times has London hosted the Summer Olympic Games?|¿Cuántas veces ha sido Londres sede de los Juegos Olímpicos de verano?|Three times|Once|Twice|Four times|They were held in 1908, 1948 and 2012.
-In which year was the World Wide Web invented?|¿En qué año se inventó la World Wide Web?|1989|2005|1970|1999|Tim Berners-Lee invented it.`);
-const MY=`Shakespeare was born in Stratford-upon-Avon.|Shakespeare nació en Stratford-upon-Avon.|1|He was born there in 1564.
-Big Ben is the official name of the tower.|Big Ben es el nombre oficial de la torre.|0|Big Ben is the bell. The tower is the Elizabeth Tower.
-People drive on the left in England.|En Inglaterra se maneja por la izquierda.|1|The driver sits on the right.
-Wild lions live in English forests today.|Hoy viven leones salvajes en los bosques ingleses.|0|The lion is a symbol, but there are no wild lions.
-Saint George was born in England.|San Jorge nació en Inglaterra.|0|He was not English, but he is the patron saint.
-England won the men’s World Cup in 1966.|Inglaterra ganó el Mundial masculino en 1966.|1|It beat West Germany 4-2.
-Excalibur is a proven historical object.|Excalibur es un objeto histórico comprobado.|0|It belongs to the King Arthur legend.
-The first underground railway opened in London.|El primer ferrocarril subterráneo se abrió en Londres.|1|It opened in 1863.
-Breaking a mirror causes seven years of bad luck.|Romper un espejo causa siete años de mala suerte.|0|It is only a superstition.
-The first stage of Stonehenge is about 5,000 years old.|La primera etapa de Stonehenge tiene unos 5,000 años.|1|Building began around 3000 BC.
-Hogwarts is a real school for wizards.|Hogwarts es una escuela real para magos.|0|It is fictional, from Harry Potter.
-Yorkshire pudding is normally a savoury dish.|El Yorkshire pudding normalmente es salado.|1|It goes with roast beef and gravy.
-The kingdom will fall if the ravens leave the Tower of London.|El reino caerá si los cuervos dejan la Torre de Londres.|0|It is a famous legend.
-Some Harry Potter scenes were filmed at Alnwick Castle.|Algunas escenas de Harry Potter se filmaron en el castillo de Alnwick.|1|It appears as Hogwarts in the first films.
-Sherlock Holmes was a real detective in London.|Sherlock Holmes fue un detective real de Londres.|0|He is fiction, created by Arthur Conan Doyle.
-The first Wimbledon championship was in 1877.|El primer campeonato de Wimbledon fue en 1877.|1|It is the oldest tennis tournament.
-The Great Fire of London happened in 1666.|El Gran Incendio de Londres ocurrió en 1666.|1|It began in Pudding Lane.
-Opening an umbrella indoors brings bad luck.|Abrir un paraguas en interiores trae mala suerte.|0|It is a superstition, not a fact.
-The Tudor rose combines red and white roses.|La rosa Tudor combina rosas rojas y blancas.|1|It joins Lancaster and York.
-Boxing Day is on 26 December.|El Boxing Day es el 26 de diciembre.|1|It is a public holiday.
-London is the capital of England.|Londres es la capital de Inglaterra.|1|It is also the capital of the UK.
-English people never drink tea.|Los ingleses nunca toman té.|0|Tea is a very popular drink.
-Buckingham Palace is in London.|Buckingham Palace está en Londres.|1|It is the monarch’s official London home.
-The English flag is green and white.|La bandera inglesa es verde y blanca.|0|It is a red cross on white.
-The River Thames flows through London.|El río Támesis cruza Londres.|1|It is about 346 km long.
-King Arthur is proven to be a real king.|Está comprobado que el Rey Arturo fue un rey real.|0|He is a legendary figure.
-In England a “queue” is a line of people.|En Inglaterra “queue” es una fila de personas.|1|Britons queue very politely.
-Afternoon tea includes scones and sandwiches.|El té de la tarde incluye scones y sándwiches.|1|It became popular in the 1840s.
-Big Ben is a real person.|Big Ben es una persona real.|0|It is the nickname of the great bell.
-England is an island in the Pacific Ocean.|Inglaterra es una isla del océano Pacífico.|0|It is in north-west Europe.
-Magna Carta was sealed in 1215.|La Carta Magna se selló en 1215.|1|It was sealed by King John.`;
-MY.trim().split("\n").forEach(l=>{const p=l.split("|"),f=p[2]==="1";Q.push(["Myth or Fact",p[0],p[1],f?"Fact":"Myth",f?"Myth":"Fact","","",p[3],"",""])});
-// British English: británica|americana|español
-const BR=`flat|apartment|departamento
-lift|elevator|elevador
-lorry|truck|camión
-trainers|sneakers|tenis
-trousers|pants|pantalón
-jumper|sweater|suéter
-crisps|chips|papitas de bolsa
-chips|french fries|papas fritas gruesas
-sweets|candy|dulces
-trolley|shopping cart|carrito del súper
-queue|line|fila
-car park|parking lot|estacionamiento
-holiday|vacation|vacaciones
-rubbish|trash|basura
-petrol|gasoline|gasolina
-film|movie|película
-chemist’s|drugstore|farmacia
-mobile phone|cell phone|celular
-underground|subway|metro
-postcode|ZIP code|código postal
-pavement|sidewalk|banqueta
-biscuit|cookie|galleta
-football|soccer|futbol
-autumn|fall|otoño
-nappy|diaper|pañal
-torch|flashlight|linterna
-bin|garbage can|bote de basura
-rubber|eraser|goma de borrar
-cinema|movie theater|cine
-motorway|highway|autopista`.split("\n").map(l=>l.split("|"));
-BR.forEach((p,n)=>Q.push(["British English","How do British people say “"+p[1]+"”?","¿Cómo dicen los británicos “"+p[1]+"”?",p[0],BR[(n+7)%30][0],BR[(n+13)%30][0],BR[(n+21)%30][0],"Americans say “"+p[1]+"”.","Los estadounidenses dicen “"+p[1]+"”.",p[0]+" = "+p[2]]));
-// Expressions: expresión|significado EN|español
-const EX=`Cheers!|Thanks!|¡Gracias!
-Fancy a cup of tea?|Would you like some tea?|¿Quieres un té?
-Mate|A friend|Amigo
-I’m knackered.|I’m very tired.|Estoy muy cansado.
-Brilliant!|Excellent!|¡Excelente!
-I’m chuffed.|I’m very pleased.|Estoy muy contento.
-It’s not my cup of tea.|I don’t enjoy it.|No es lo mío.
-A quid|One pound|Una libra
-I’m gutted.|I’m very disappointed.|Estoy muy decepcionado.
-It’s rubbish.|It’s very bad.|Es muy malo.
-Lovely!|Very nice!|¡Muy agradable!
-Pop round|Visit quickly|Pasar de visita
-Take the mickey|Make fun of someone|Burlarse de alguien
-I’m fed up.|I’m bored and annoyed.|Estoy harto.
-Sorted!|Solved!|¡Resuelto!
-Skint|Having no money|Sin dinero
-Posh|Fancy, upper-class|Elegante
-A cuppa|A cup of tea|Una taza de té
-Wonky|Not straight|Chueco
-Gobsmacked|Extremely surprised|Boquiabierto
-Daft|Silly|Tonto
-Dodgy|Not trustworthy|Sospechoso
-Hang on.|Wait a moment.|Espera un momento.
-Ta-ra!|Goodbye!|¡Adiós!
-Bob’s your uncle.|And there you go.|Y listo.
-Under the weather|Feeling a bit ill|Medio enfermo
-A kip|A short sleep|Una siesta
-The loo|The toilet|El baño
-Spot on!|Exactly right!|¡Exacto!
-Quite good|Fairly good|Bastante bueno`.split("\n").map(l=>l.split("|"));
-EX.forEach((p,n)=>Q.push(["Expressions","What does “"+p[0]+"” mean?","¿Qué significa “"+p[0]+"”?",p[1],EX[(n+7)%30][1],EX[(n+13)%30][1],EX[(n+21)%30][1],"“"+p[0]+"” means “"+p[1]+"”.","“"+p[0]+"” = "+p[2],p[0]+" = "+p[2]]));
-const TOTAL=CATS.length,pools={};
+let TOTAL=5;
 const $=id=>document.getElementById(id);
-let G=[],i=0,score=0,streak=0,locked=false,es=true,log=[];
+let deck=[],G=[],i=0,score=0,streak=0,locked=false,es=true,log=[];
 const shuffle=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a};
 function show(id){["start","game","end"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
-function best(){try{return +localStorage.getItem("englandBest10")||0}catch(e){return 0}}
+function best(){try{return +localStorage.getItem("englandBest50")||0}catch(e){return 0}}
 function saveBest(s){try{if(s>best())localStorage.setItem("englandBest50",s)}catch(e){}}
 function setTr(v){
   es=v;$("tr1").textContent="Español: "+(v?"ON":"OFF");
@@ -314,11 +101,7 @@ function setTr(v){
   const el=document.querySelector(".esl");if(el)el.classList.toggle("hidden",!v);
 }
 function header(){$("score").textContent="Q "+(i+1)+"/"+TOTAL+"  |  "+score+" pts"+(streak>1?"  |  streak "+streak:"")}
-function start(){
-  // Mazo aleatorio sin repetir preguntas hasta agotar todas
-  G=shuffle(CATS.map(c=>{if(!pools[c]||!pools[c].length)pools[c]=shuffle(Q.filter(d=>d[0]===c));return pools[c].pop()}));
-  i=0;score=0;streak=0;log=[];show("game");render();
-}
+
 function render(){
   const d=G[i];
   $("line").innerHTML=G.map((_,n)=>(n?'<div class="seg'+(n<=i?' done':'')+'"></div>':'')+'<div class="stop'+(n<i?' done':n===i?' now':'')+'"></div>').join("");
@@ -326,7 +109,7 @@ function render(){
   $("q").textContent=d[1];$("qes").textContent=d[2];$("qes").classList.toggle("hidden",!es);
   locked=false;$("fb").classList.add("hidden");$("next").classList.add("hidden");
   const o=$("opts");o.innerHTML="";
-  shuffle([3,4,5,6].filter(n=>d[n]).map((n,k)=>({t:d[n],ok:k===0}))).forEach((x,n)=>{
+  shuffle([3,4,5,6].map((n,k)=>({t:d[n],ok:k===0}))).forEach((x,n)=>{
     const b=document.createElement("button");
     b.className="opt";b.innerHTML='<span class="k">'+"ABCD"[n]+'</span><span></span>';
     b.lastChild.textContent=x.t;b.onclick=()=>pick(b,x.ok);o.appendChild(b);
@@ -336,28 +119,71 @@ function pick(btn,ok){
   if(locked)return;locked=true;const d=G[i];
   [...$("opts").children].forEach(b=>{b.disabled=true;if(b.lastChild.textContent===d[3])b.classList.add("right")});
   if(ok){score+=10+(streak>=2?5:0);streak++}else{btn.classList.add("wrong");streak=0}
-  log.push({ok,w:d[9]||d[3]});
+  log.push({ok,w:d[3]});
   const f=$("fb");f.className="fact"+(ok?"":" bad");
-  f.innerHTML="<b></b><span></span><div class='esl' style='color:var(--mute);margin-top:6px;font-style:italic'></div><div style='margin-top:6px;font-size:.85rem'><b style='display:inline'>New word: </b><span class='w'></span></div>";
+  f.innerHTML="<b></b><span></span><div class='esl' style='color:var(--mute);margin-top:6px;font-style:italic'></div>";
   f.querySelector("b").textContent=ok?"Correct! Well done.":"Not this time. The answer is “"+d[3]+"”.";
   f.querySelector("span").textContent=d[7];
-  const el=f.querySelector(".esl");el.textContent=d[8];el.classList.toggle("hidden",!es||!d[8]);
-  f.querySelector(".w").textContent=d[9];if(!d[9])f.querySelector(".w").parentNode.style.display="none";
+  const el=f.querySelector(".esl");el.textContent=d[8];el.classList.toggle("hidden",!es);
+  
   header();
   $("next").textContent=i<TOTAL-1?"Next stop":"See my result";
   $("next").classList.remove("hidden");$("next").focus();
 }
 function finish(){
   show("end");
-  const r=score>=90?["Tour Guide of the Year","¡Perfecto! Conoces Inglaterra como un londinense."]
-         :score>=60?["Proper Londoner","¡Muy bien! Ya sabes bastante de Inglaterra."]
-         :score>=30?["Curious Tourist","Vas bien. Juega otra vez con preguntas nuevas."]
+  const r=score>=35?["Tour Guide of the Year","¡Perfecto! Conoces Inglaterra como un londinense."]
+         :score>=20?["Proper Londoner","¡Muy bien! Ya sabes bastante de Inglaterra."]
+         :score>=10?["Curious Tourist","Vas bien. Juega otra vez con preguntas nuevas."]
          :["First-Time Visitor","¡Buen comienzo! Cada partida te enseña palabras nuevas."];
   $("fs").textContent=score;$("rank").textContent=r[0];$("rankes").textContent=r[1];
   $("review").innerHTML="";
   log.forEach(l=>{const li=document.createElement("li");li.innerHTML='<span class="'+(l.ok?'y':'n')+'"></span> ';li.firstChild.textContent=l.ok?"Correct:":"Review:";li.appendChild(document.createTextNode(l.w));$("review").appendChild(li)});
   saveBest(score);
 }
+const T={
+"1485":{n:"Team 1: Symbols & History",q:[
+["Which emblem combines a white rose and a red rose?","Tudor rose","Tulip","Daisy","Lily","La rosa Tudor une la rosa blanca de York y la roja de Lancaster."],
+["What is England’s currency?","Pound sterling","Euro","Dollar","Peso","La moneda es la libra esterlina (£)."],
+["When is St George’s Day?","April 23rd","May 1st","November 5th","December 25th","El 23 de abril se celebra al santo patrono de Inglaterra."],
+["Which war was fought between York and Lancaster?","Wars of the Roses","Hundred Years’ War","Gunpowder War","Viking War","Duró de 1455 a 1487."],
+["Who defeated Richard III at Bosworth in 1485?","Henry Tudor","William the Conqueror","Alfred the Great","Edward IV","Se convirtió en Enrique VII y fundó la dinastía Tudor."],
+["What is the highest mountain in England?","Scafell Pike","Ben Nevis","Snowdon","Mount Everest","Scafell Pike mide 978 m; Ben Nevis es de Escocia y Snowdon de Gales."],
+["Which anthem is used at many English sporting events?","God Save the King","La Marseillaise","The Star-Spangled Banner","Flower of Scotland","Inglaterra no tiene himno oficial propio."],
+["Which bird is England’s unofficial national bird, chosen by popular vote?","Robin","Owl","Eagle","Parrot","El petirrojo ganó las votaciones populares."],
+["Which animal appears three times on England’s historic emblem?","Lion","Dragon","Unicorn","Wolf","Hoy no hay leones silvestres en Inglaterra."],
+["How many countries make up the United Kingdom?","Four","Two","Three","Five","Inglaterra, Escocia, Gales e Irlanda del Norte."]]},
+"1863":{n:"Team 2: Sports, Words & Inventions",q:[
+["Who invented the World Wide Web in 1989?","Tim Berners-Lee","Isaac Newton","Alan Turing","Bill Gates","Lo creó en el CERN."],
+["Which is the oldest tennis tournament in the world?","Wimbledon","US Open","Roland Garros","Australian Open","Se juega en Inglaterra en verano."],
+["In British English, what is a “lift”?","An elevator","A truck","An apartment","A vacation","Lift = elevator (ascensor)."],
+["Who discovered penicillin in London in 1928?","Alexander Fleming","Edward Jenner","Michael Faraday","Isaac Newton","Fleming era escocés."],
+["In which year were modern football rules established in England?","1863","1066","1966","1888","También abrió el primer metro del mundo en Londres."],
+["What does “I’m knackered” mean?","I’m very tired","I’m very happy","I’m hungry","I’m angry","Knackered = agotado."],
+["Which accent comes from Liverpool?","Scouse","Cockney","Geordie","Mancunian","Cockney es de Londres y Mancunian de Manchester."],
+["According to the superstition, breaking a mirror brings…","Seven years of bad luck","Good luck","Seven days of rain","A new friend","Siete años de mala suerte."],
+["Who developed the smallpox vaccine in 1796?","Edward Jenner","Charles Babbage","George Stephenson","Florence Nightingale","Ayudó a salvar millones de vidas."],
+["What is Big Ben, exactly?","The Great Bell","The tower","The clock face","The palace","La torre se llama Elizabeth Tower."]]},
+"1843":{n:"Team 3: People, Christmas & Legends",q:[
+["What is inside a Christmas cracker?","A paper crown, a joke and a small gift","A turkey and gravy","A map and a compass","Fireworks","Dos personas jalan el tubo de papel hasta abrirlo."],
+["What happens on Bonfire Night, November 5th?","Bonfires and fireworks","People chase a cheese","People dance around a maypole","People race with pancakes","Recuerda la conspiración de 1605."],
+["What is December 26th called in England?","Boxing Day","Pancake Day","May Day","Easter","Es el día después de Navidad."],
+["Who wrote Romeo and Juliet and Hamlet?","William Shakespeare","Charles Dickens","Jane Austen","J. K. Rowling","Nació en Stratford-upon-Avon."],
+["Sherlock Holmes is a detective from which street?","Baker Street","Oxford Street","Downing Street","Abbey Road","Lo creó el escocés Arthur Conan Doyle."],
+["Where does Paddington Bear come from?","Peru","Mexico","Spain","Canada","Llega de Perú y se muda a Londres."],
+["What does the legend say if the ravens leave the Tower of London?","The kingdom will fall","It will snow","The King will return","Big Ben will stop","Los cuervos siguen en la Torre."],
+["Where was Freddie Mercury born?","Zanzibar","London","Liverpool","Manchester","Queen se formó en Londres."],
+["Which legendary hero robbed the rich to help the poor?","Robin Hood","King Arthur","Merlin","Saint George","Vivía en Sherwood Forest."],
+["Who fought for women’s right to vote?","Emmeline Pankhurst","Queen Victoria","Princess Diana","Elizabeth I","Fue activista por el voto femenino."]]}
+};
+const mk=t=>t.q.map(x=>[t.n,x[0],"",x[1],x[2],x[3],x[4],"",x[5],""]);
+function start(){
+  const c=$("code").value.trim().toUpperCase();
+  const pool=c==="1066"?Object.values(T).flatMap(mk):T[c]?mk(T[c]):null;
+  if(!pool){$("msg").textContent="Code not found. Listen to the teams again!";return}
+  $("msg").textContent="";G=shuffle(pool).slice(0,TOTAL);i=0;score=0;streak=0;log=[];show("game");render();
+}
+$("code").addEventListener("keydown",e=>{if(e.key==="Enter")start()});
 $("go").onclick=start;
 $("again").onclick=()=>{show("start");$("best").textContent="Best score: "+best()};
 $("next").onclick=()=>{if(i<TOTAL-1){i++;render()}else finish()};
